@@ -23,10 +23,21 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Set up Gradle 8.7
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Read Gradle version from wrapper
+        id: gradle_ver
+        run: |
+          VERSION=$(grep 'distributionUrl' gradle/wrapper/gradle-wrapper.properties 2>/dev/null | sed -E 's/.*gradle-([0-9.]+)-(bin|all)\.zip.*/\1/' | head -n1)
+          if [ -z "$VERSION" ]; then VERSION="8.13"; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Gradle version: $VERSION"
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: ${{ steps.gradle_ver.outputs.version }}
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace --no-daemon
