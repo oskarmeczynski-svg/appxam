@@ -26,6 +26,9 @@ jobs:
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses || true
 
+      - name: Fix Gradle repositories conflict
+        run: sed -i 's/FAIL_ON_PROJECT_REPOS/PREFER_SETTINGS/g' settings.gradle
+
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
